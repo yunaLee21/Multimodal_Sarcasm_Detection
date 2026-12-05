@@ -25,7 +25,7 @@ from vimmsd.utils.config import _yaml_load, find_project_root, load_config
 from vimmsd.utils.gpu_queue import Job
 
 RARE = "text-sarcasm"  # 1 mẫu trong val, 7 mẫu trong test: tách riêng khi đọc macro-F1
-EVAL_SPLITS = ("val", "test")
+EVAL_SPLITS = ("val", "test", "oof")
 
 
 @dataclass

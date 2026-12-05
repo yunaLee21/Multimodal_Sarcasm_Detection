@@ -112,3 +112,38 @@ def test_run_experiments_wandb_flag(monkeypatch, capsys):
     monkeypatch.chdir(".")
     runpy.run_path("scripts/run_experiments.py", run_name="__main__")
     assert "wandb.enabled=true" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("selection", ["best", "last"])
+def test_trainer_checkpoint_selection_last_keeps_final_epoch(monkeypatch, tmp_path, selection):
+    """checkpoint_selection=last: best.pt = final epoch whatever val says; best = highest val (unchanged)."""
+    from vimmsd.training.losses import build_training_loss
+    from vimmsd.training.trainer import Trainer
+
+    torch.manual_seed(0)
+    cfg = load_config("configs/distill_hier_b.yaml", ["train.epochs=3", "train.amp=false", "train.early_stop_patience=0",
+                                                       f"train.checkpoint_selection={selection}",
+                                                       f"paths.local.output_dir={tmp_path}"], env="local")
+    model = _tiny_classifier(monkeypatch, dict(cfg.model.head))
+
+    def batch(n):
+        return {"ids": [str(i) for i in range(n)], "input_ids": torch.randint(5, 50, (n, 6)),
+                "attention_mask": torch.ones(n, 6, dtype=torch.long), "labels": torch.arange(n) % 4}
+
+    trainer = Trainer(model, build_training_loss(cfg, [10, 3, 4, 8]), {"train": [batch(8)], "val": [batch(8)]}, cfg, tmp_path)
+    scores = iter([0.5, 0.9, 0.1])
+    monkeypatch.setattr("vimmsd.training.trainer.selection_score", lambda *a, **k: next(scores))
+    trainer.fit()
+    saved = torch.load(tmp_path / "best.pt", map_location="cpu", weights_only=False)
+    assert saved["epoch"] == (2 if selection == "last" else 1)
+
+
+def test_trainer_checkpoint_selection_last_rejects_early_stopping(monkeypatch, tmp_path):
+    from vimmsd.training.losses import build_training_loss
+    from vimmsd.training.trainer import Trainer
+
+    cfg = load_config("configs/distill_hier_b.yaml", ["train.early_stop_patience=3", "train.checkpoint_selection=last",
+                                                       "train.amp=false", f"paths.local.output_dir={tmp_path}"], env="local")
+    model = _tiny_classifier(monkeypatch, dict(cfg.model.head))
+    with pytest.raises(ValueError, match="early_stop_patience=0"):
+        Trainer(model, build_training_loss(cfg, [10, 3, 4, 8]), {"train": [[]], "val": []}, cfg, tmp_path)

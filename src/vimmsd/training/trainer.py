@@ -74,6 +74,12 @@ class Trainer:
         self.use_amp = t.amp and self.device.type == "cuda"
         self.select_metric = t.get("select_metric", "macro_f1")
         self.select_exclude = list(t.get("select_exclude_labels") or [])
+        # best: best.pt = epoch có điểm val cao nhất; last: best.pt = epoch cuối (ngân sách cố định, val không chọn gì)
+        self.checkpoint_selection = t.get("checkpoint_selection", "best")
+        if self.checkpoint_selection not in ("best", "last"):
+            raise ValueError(f"train.checkpoint_selection phải là best | last, nhận được {self.checkpoint_selection!r}")
+        if self.checkpoint_selection == "last" and self.patience:
+            raise ValueError("train.checkpoint_selection=last cần train.early_stop_patience=0 (early stopping dựa vào val)")
 
         self.optimizer = torch.optim.AdamW(model.param_groups(t.lr_encoder, t.lr_head, t.weight_decay))
         steps = math.ceil(len(loaders["train"]) / self.grad_accum) * self.epochs
@@ -176,7 +182,7 @@ class Trainer:
                         self.select_metric + (f" bỏ {self.select_exclude}" if self.select_exclude else ""), score,
                         format_metrics(metrics))
 
-            improved = score > self.best_f1
+            improved = score > self.best_f1 or self.checkpoint_selection == "last"
             if improved:
                 self.best_f1 = score
                 self.best_val_metrics = metrics

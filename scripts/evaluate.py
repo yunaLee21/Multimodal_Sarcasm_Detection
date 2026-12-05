@@ -28,7 +28,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", help="mặc định: <output_dir>/<tên config>/best.pt")
-    parser.add_argument("--split", default="test", choices=["val", "test", "public_test", "private_test"])
+    parser.add_argument("--split", default="test", choices=["val", "test", "oof", "public_test", "private_test"])
     parser.add_argument("--override", nargs="*", default=[])
     parser.add_argument("--prior-correction", action="store_true",
                         help="chạy thêm bản hiệu chỉnh prior theo val (mặc định theo eval.prior_correction)")

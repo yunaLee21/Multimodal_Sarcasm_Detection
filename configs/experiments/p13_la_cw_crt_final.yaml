@@ -1,0 +1,29 @@
+# P13 final stage: stage 1 of the selected arm D (= arm C stage 1) on the official split, seeds 42/1/2.
+#   VIMMSD_ENV=server python scripts/run_experiments.py --plan configs/experiments/p13_la_cw_crt_final.yaml --gpu-ids 0
+# Same overrides as Phase 11 ca_la / p12 final_tau100 plus loss.class_weight=sqrt_inverse. Selection on public test (val).
+# train.eval_test=false: stage-1 C is NOT scored on the private test; D (cRT on these best.pt) is, via
+# scripts/analysis/p13/run_crt_final.sh. Selection record: data/server/outputs/p13_la_cw_crt/SELECTION.md
+name: p13_la_cw_crt_final
+seeds: [42, 1, 2]
+overrides:
+  - train.lr_head=5e-4
+  - train.weight_decay=0.05
+  - model.dropout=0.3
+  - train.early_stop_patience=5
+  - loss.mixup_alpha=0.0
+  - loss.name=logit_adjustment
+  - loss.tau=1.0
+  - data.image_augment=false
+  - data.augment.file=null
+  - data.sampler=random
+  - eval.prior_correction=false
+  - train.select_metric=macro_f1
+  - train.select_exclude_labels=[]
+  - train.num_workers=0          # /dev/shm is 64 MB on this server; does not change results
+  - data.split_seed=42
+  - train.eval_test=false
+  - paths.server.output_dir=data/server/outputs/p13_la_cw_crt
+evaluate: [val]
+refresh_report: false
+runs:
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: final_C, overrides: [loss.class_weight=sqrt_inverse]}
