@@ -9,37 +9,77 @@ else is held fixed. They are not a fresh held-out estimate.
 
 ## 1. Audit of the original Phase 11 runs
 
+**Update 2026-12-01.** The Kaggle output of Notebook 11 (version run 2026-11-20) has been recovered and is in
+`results/p11_kaggle_original/`: for CE, LA and Mixup at seeds 42 / 1 / 2 it holds the resolved `config.json`,
+`run.log`, `history.json`, val and test predictions and metrics, plus the seed-42 calibration
+(`fusion_cross_attn_frozen_logit_adjustment_s42_calibrated/`). Checkpoints (`best.pt`) are kept locally and are
+git-ignored. Everything that earlier versions of this section *inferred* from the code is now *read* from the
+saved configs. Reproduce with `python3 scripts/analysis/p11/audit_kaggle_original.py`, which writes
+`reports/paper_srw/tables/p11_kaggle_original_{runs,paired_ci,calibration}.csv`.
+
 | Item | Finding |
 |---|---|
-| Word report `Phase 11_ Cross-Attention + Imbalance Techniques.docx` | **Not found** in the repo or anywhere on this machine. Its numbers (CE 0.373 ± 0.011, LA 0.419 ± 0.011) are known only from the task statement. |
-| Original Kaggle or server artifacts (resolved configs, logs, checkpoints, metrics, predictions) | **Only summary rows.** After merging `main` (2026-11-23), `reports/results/results.md` has a Phase 11 section (commit `368522c`) with one row per run: commit, val and test macro-F1, and training time. Resolved configs, logs, checkpoints and per-sample predictions are still not available. Notebook 11 has no saved outputs. |
-| Commit used originally | `3a1b3c7` (Kaggle), from those rows. At that commit `fusion_cross_attn_frozen.yaml`, `fusion_cross_attn_frozen_logit_adjustment.yaml`, `fusion_cross_attn.yaml` and `base.yaml` are identical to the versions audited here, and Notebook 11 overrides only `seed`, `data.split_seed` and `name`. |
-| Split and training seeds | Notebook 11 uses `SEEDS = [42, 1, 2]` and `SPLIT_SEED = 42`, with the official split (train 10,805, val = public test 1,413, test = private test 1,504). |
-| Checkpoint selection | `train.select_metric` keeps its default, `macro_f1` (4-class val macro-F1, no excluded labels), with early stopping on the same score. |
-| Effective hyperparameters | Notebook 11 passes only `seed`, `data.split_seed` and `name` as overrides, so each arm used its own YAML defaults (table below). |
+| Word report `Phase 11_ Cross-Attention + Imbalance Techniques.docx` | Exists outside the repo (a team member's downloads). Its numbers (CE 0.373 ± 0.011, LA 0.419 ± 0.011) match the recovered predictions exactly. |
+| Original artifacts | **Recovered** (see above). Recomputing every metric from `test_predictions.csv` reproduces `test_metrics.json` and the `results.md` rows to 4 decimals. All 1,504 test IDs and labels match the controlled rerun. |
+| Commit and machine | `3a1b3c7`, Kaggle, 2× T4, stored in every `config.json`. |
+| Split and training seeds | `SEEDS = [42, 1, 2]`, `SPLIT_SEED = 42`, official split (train 10,805, val = public test 1,413, test = private test 1,504). |
+| Checkpoint selection | `macro_f1` (4-class val macro-F1, no excluded labels), early stopping on the same score. |
+| Effective hyperparameters | **Confirmed from the resolved configs** (table below). Notebook 11 overrides only `seed`, `data.split_seed` and `name`. |
 
-What the configs resolve to when run the way Notebook 11 runs them:
+Resolved settings of the original runs (`config.json`, identical across the three seeds of each arm):
 
-| Setting | CA-base `fusion_cross_attn_frozen` | CA-LA `fusion_cross_attn_frozen_logit_adjustment` |
+| Setting | CA-base `fusion_cross_attn_frozen` | CA-LA `…_logit_adjustment` | CA-MX `…_mixup` |
+|---|---|---|---|
+| `train.lr_head` | 1e-3 | 5e-4 | 5e-4 |
+| `train.weight_decay` | 0.01 | 0.05 | 0.05 |
+| `model.dropout` | 0.2 | 0.3 | 0.3 |
+| `train.early_stop_patience` | 3 | 5 | 5 |
+| `loss` | ce | logit_adjustment (τ = 1.0) | ce + Manifold Mixup (α = 0.2) |
+| Selected epoch (s42 / s1 / s2) | **1 / 1 / 2** | 6 / 5 / 5 | 9 / 8 / 6 |
+
+The notebook's markdown says the four regularisation changes apply "so với baseline" (relative to the
+baseline), and the Word report says all runs shared them. **The saved configs show they were applied to LA and
+Mixup only.** The original CE arm differed from LA in five settings, and with patience 3 it kept a checkpoint
+from epoch 1–2 in every seed.
+
+### 1.1 What the recovered predictions show
+
+Paired bootstrap over the 1,504 test IDs (B = 10,000, seed-averaged deltas, `p11_kaggle_original_paired_ci.csv`):
+
+| Comparison | Δ macro-F1 (4) | Δ macro-F1 (3) | Δ accuracy | Δ F1 text |
+|---|---|---|---|---|
+| Original LA − original CE | +0.047 [+0.025, +0.069] | +0.039 [+0.018, +0.059] | **−0.031 [−0.043, −0.018]** | +0.071 [+0.012, +0.137] |
+| Rerun LA − rerun CE (matched) | +0.014 [+0.001, +0.028] | +0.019 [+0.001, +0.038] | +0.022 [+0.010, +0.034] | 0 |
+| Original LA − rerun LA | +0.015 [−0.004, +0.036] | −0.004 [−0.021, +0.013] | −0.029 [−0.039, −0.020] | +0.071 [+0.012, +0.137] |
+| Rerun CE − original CE | +0.017 [+0.000, +0.035] | +0.023 [+0.001, +0.046] | −0.024 [−0.036, −0.012] | 0 |
+
+- **The original LA gain cost accuracy.** Against the original CE, LA raised 4-class macro-F1 by +0.047 but
+  lowered accuracy by 3.1 points (−7.4 and −4.9 points in seeds 42 and 1). With matched settings, LA raises
+  both.
+- **The gap between 0.419 and 0.404 is the `text` class.** The original LA predicted `text` 41 / 105 / 28
+  times and got 3 / 5 / 0 of the 7 right (precision about 0.04, mean F1 0.071). One quarter of 0.071 is
+  +0.018, which covers the whole 4-class difference to the rerun. On 3-class macro-F1 the two LA runs are
+  equal (0.535 vs 0.539). The rerun never gets a `text` sample right.
+- **Part of the original gain is a weak baseline.** The original CE never predicted `image` correctly
+  (F1 0 in all seeds). Giving CE the same regularisation raises its macro-F1 by +0.017 and its `image` F1 by
+  +0.114.
+- Prediction agreement between the original and rerun runs of the same config is 79–91% (CE) and 83–88% (LA).
+
+### 1.2 Post-hoc calibration (0.4236 → 0.4288)
+
+The notebook tuned class multipliers α = (1, 0.941, 0.683, 1.133) on the **validation set** (the same set used
+for checkpoint selection) for LA seed 42 only, after picking the config to calibrate by **mean private-test
+macro-F1**. Applying the stored α reproduces 0.4288. Applied unchanged to the other seeds
+(`p11_kaggle_original_calibration.csv`):
+
+| LA seed | Macro-F1 (4) before → after | Macro-F1 (3) before → after |
 |---|---|---|
-| `train.lr_head` | 1e-3 | 5e-4 |
-| `train.weight_decay` | 0.01 | 0.05 |
-| `model.dropout` | 0.2 | 0.3 |
-| `train.early_stop_patience` | 3 | 5 |
-| `loss.name` | ce | logit_adjustment (τ = 1.0) |
+| 42 (tuned) | 0.4236 → 0.4288 | 0.523 → 0.533 |
+| 1 | 0.4273 → 0.4272 | 0.540 → 0.529 |
+| 2 | 0.4071 → **0.3818** | 0.543 → 0.509 |
 
-The notebook's own markdown lists the four regularisation changes as applying "so với baseline" (relative
-to the baseline), but the code never applies them to CA-base. The Word report, and the header of the Phase 11
-section in `results.md`, say all runs used lr_head 5e-4, weight decay 0.05, dropout 0.3 and patience 5.
-**At commit `3a1b3c7` the code applies those settings only to LA.** The original CE runs therefore almost
-certainly differed from LA in five settings, not one. The only way they could have matched is if the notebook
-was edited on Kaggle without committing the change, and no saved config exists to check that. The CE runs'
-shorter training times (14.4 / 7.9 / 10.0 min vs 27.5 / 19.9 / 19.8 for LA) fit patience 3, but don't prove it.
-
-Original private-test macro-F1 from those rows: CE 0.3812 / 0.3761 / 0.3605 (seeds 42 / 1 / 2) and LA
-0.4236 / 0.4273 / 0.4071. That is CE 0.373 ± 0.011 and LA 0.419 ± 0.011, matching the Word report exactly.
-The per-seed gain is +0.042 / +0.051 / +0.047. Without predictions, the original runs can't be paired
-sample-by-sample or reused as matched arms, so all six were retrained here.
+The +0.005 does not transfer. Notebook 10, which fits α out-of-fold on train for the concat backbone, gains
++0.003 on validation. Calibration is reported as a negative result and 0.4288 is not used.
 
 ## 2. Matched setup
 
@@ -148,10 +188,11 @@ and loses 71.
 
 | Original claim | Status |
 |---|---|
-| CE 0.373 ± 0.011 | **Supported by the `results.md` rows** (commit `3a1b3c7`, Kaggle), but under CE's own defaults (lr 1e-3 / wd 0.01 / dropout 0.2 / patience 3), not matched settings. With matched settings CE rises to 0.390 ± 0.023 (+0.017). |
-| LA 0.419 ± 0.011 | **Supported by the `results.md` rows.** The rerun with the same LA config gives 0.404 ± 0.013 (−0.015). The config is identical, so the difference comes from code commit (`3a1b3c7` vs `de71102`), hardware (T4 vs RTX 5070) or the preprocessed cache, plus seed noise. |
-| LA improves macro-F1 by about +0.046 | **Partly supported.** The original gap is real as recorded, but it compares unmatched arms. With settings matched, the gain is +0.014 (one seed negative), about a third. Roughly half the original gap comes from CE getting better once it is given the same regularisation. |
-| "Both runs used the same training settings" | **Contradicted** by the code at the original commit `3a1b3c7` (no saved resolved config exists to show otherwise). |
+| CE 0.373 ± 0.011 | **Verified from the recovered predictions** (commit `3a1b3c7`, Kaggle), under CE's own defaults (lr 1e-3 / wd 0.01 / dropout 0.2 / patience 3, read from `config.json`), not matched settings. With matched settings CE rises to 0.390 ± 0.023 (+0.017 [+0.000, +0.035]). |
+| LA 0.419 ± 0.011 | **Verified from the recovered predictions.** The rerun with the same LA config gives 0.404 ± 0.013; the paired difference is +0.015 [−0.004, +0.036]. The whole gap comes from `text` (3 / 5 / 0 of 7 correct from 41 / 105 / 28 `text` predictions in the original, 0 in the rerun). On 3-class macro-F1 the two are equal (0.535 vs 0.539). |
+| LA improves macro-F1 by about +0.046 | **Partly supported.** The original gap is +0.047 [+0.025, +0.069], but it compares unmatched arms and comes with an accuracy loss of −0.031 [−0.043, −0.018]. With settings matched, the gain is +0.014 [+0.001, +0.028] (one seed negative), about a third, and accuracy rises. |
+| "Both runs used the same training settings" | **Contradicted** by the recovered resolved configs: CE differs from LA in lr_head, weight decay, dropout, patience and loss. |
+| Calibration 0.4236 → 0.4288 | **Reproduced but not robust.** α was tuned on validation for seed 42 only; the same α gives 0.4273 → 0.4272 (seed 1) and 0.4071 → 0.3818 (seed 2). See §1.2. |
 
 ## 5. Summary
 
@@ -262,7 +303,5 @@ raters there. With 14 purposively selected samples, read these as examples, not 
 
 ## 9. Still unavailable
 
-- The Word report itself, and the original runs' resolved configs, logs, checkpoints and predictions. Only
-  the per-run summary rows in `results.md` survive. The settings those runs actually used are inferred from
-  the code at `3a1b3c7`, not read from a saved config.
+- The original Kaggle runs are no longer missing (recovered 2026-12-01, §1). The Word report is not in the repo.
 - Training-seed uncertainty beyond three seeds. A between-seed interval would need more seeds.

@@ -1,0 +1,142 @@
+[
+  {
+    "epoch": 0,
+    "train_loss": 0.7709267761877211,
+    "val_macro_f1": 0.27445479633562364,
+    "val_select": 0.27445479633562364,
+    "val_weighted_f1": 0.4786450902089161,
+    "val_accuracy": 0.3673036093418259,
+    "val_f1": {
+      "not-sarcasm": 0.5911458333333334,
+      "text-sarcasm": 0.011428571428571429,
+      "image-sarcasm": 0.056338028169014086,
+      "multi-sarcasm": 0.43890675241157556
+    }
+  },
+  {
+    "epoch": 1,
+    "train_loss": 0.7449292619600169,
+    "val_macro_f1": 0.3795258964860664,
+    "val_select": 0.3795258964860664,
+    "val_weighted_f1": 0.7417962335524487,
+    "val_accuracy": 0.7225760792639774,
+    "val_f1": {
+      "not-sarcasm": 0.61557478368356,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.08108108108108109,
+      "multi-sarcasm": 0.8214477211796246
+    }
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.7272641177725759,
+    "val_macro_f1": 0.3633741571657912,
+    "val_select": 0.3633741571657912,
+    "val_weighted_f1": 0.6822656038327586,
+    "val_accuracy": 0.6765746638358103,
+    "val_f1": {
+      "not-sarcasm": 0.6362098138747885,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.09523809523809523,
+      "multi-sarcasm": 0.722048719550281
+    }
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.7130222324473281,
+    "val_macro_f1": 0.36540108449603553,
+    "val_select": 0.36540108449603553,
+    "val_weighted_f1": 0.7213800632473031,
+    "val_accuracy": 0.6822363765038925,
+    "val_f1": {
+      "not-sarcasm": 0.5722300140252454,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.078125,
+      "multi-sarcasm": 0.8112493239588967
+    }
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.6954781362879117,
+    "val_macro_f1": 0.4015734006055295,
+    "val_select": 0.4015734006055295,
+    "val_weighted_f1": 0.7370655340961155,
+    "val_accuracy": 0.7395612172682237,
+    "val_f1": {
+      "not-sarcasm": 0.5683355886332883,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.20512820512820512,
+      "multi-sarcasm": 0.8328298086606244
+    }
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.6845998838840398,
+    "val_macro_f1": 0.36181196687902833,
+    "val_select": 0.36181196687902833,
+    "val_weighted_f1": 0.6809837988202841,
+    "val_accuracy": 0.6015569709837226,
+    "val_f1": {
+      "not-sarcasm": 0.6159695817490495,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.10185185185185185,
+      "multi-sarcasm": 0.729426433915212
+    }
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.6680450878999455,
+    "val_macro_f1": 0.39456894304430823,
+    "val_select": 0.39456894304430823,
+    "val_weighted_f1": 0.7270244603929324,
+    "val_accuracy": 0.6843595187544232,
+    "val_f1": {
+      "not-sarcasm": 0.5939226519337016,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.17777777777777778,
+      "multi-sarcasm": 0.8065753424657535
+    }
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.655976537795378,
+    "val_macro_f1": 0.3812302522774902,
+    "val_select": 0.3812302522774902,
+    "val_weighted_f1": 0.7367092673373452,
+    "val_accuracy": 0.6963906581740976,
+    "val_f1": {
+      "not-sarcasm": 0.6159895150720839,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.09574468085106383,
+      "multi-sarcasm": 0.8131868131868132
+    }
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.6377497594701863,
+    "val_macro_f1": 0.38006175297045597,
+    "val_select": 0.38006175297045597,
+    "val_weighted_f1": 0.7354097504352066,
+    "val_accuracy": 0.7020523708421798,
+    "val_f1": {
+      "not-sarcasm": 0.6228710462287105,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.08917197452229299,
+      "multi-sarcasm": 0.8082039911308204
+    }
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.6244423078916956,
+    "val_macro_f1": 0.3218826293270719,
+    "val_select": 0.3218826293270719,
+    "val_weighted_f1": 0.6284956040241997,
+    "val_accuracy": 0.5322009907997169,
+    "val_f1": {
+      "not-sarcasm": 0.5029940119760479,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.08018867924528301,
+      "multi-sarcasm": 0.7043478260869566
+    }
+  }
+]

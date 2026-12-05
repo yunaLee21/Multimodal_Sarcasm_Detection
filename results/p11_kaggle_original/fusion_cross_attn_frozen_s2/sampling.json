@@ -1,0 +1,30 @@
+{
+  "draws_per_epoch": 10805,
+  "dataset_size": 10805,
+  "classes": {
+    "not-sarcasm": {
+      "samples": 6062,
+      "augmented": 0,
+      "draws_per_epoch": 6062.0,
+      "unique_seen_per_epoch": 6062.0
+    },
+    "text-sarcasm": {
+      "samples": 77,
+      "augmented": 0,
+      "draws_per_epoch": 77.0,
+      "unique_seen_per_epoch": 77.0
+    },
+    "image-sarcasm": {
+      "samples": 442,
+      "augmented": 0,
+      "draws_per_epoch": 442.0,
+      "unique_seen_per_epoch": 442.0
+    },
+    "multi-sarcasm": {
+      "samples": 4224,
+      "augmented": 0,
+      "draws_per_epoch": 4224.0,
+      "unique_seen_per_epoch": 4224.0
+    }
+  }
+}

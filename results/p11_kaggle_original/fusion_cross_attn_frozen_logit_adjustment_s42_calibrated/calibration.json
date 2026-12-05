@@ -1,0 +1,21 @@
+{
+  "labels": [
+    "not-sarcasm",
+    "text-sarcasm",
+    "image-sarcasm",
+    "multi-sarcasm"
+  ],
+  "alpha": [
+    1.0,
+    0.9410130006815274,
+    0.6829070260208696,
+    1.1331000598523344
+  ],
+  "fit_val": {
+    "success": true,
+    "message": "Optimization terminated successfully.",
+    "nfev": 2160,
+    "baseline_macro_f1": 0.38997078733292145,
+    "calibration_macro_f1": 0.4005047982401954
+  }
+}

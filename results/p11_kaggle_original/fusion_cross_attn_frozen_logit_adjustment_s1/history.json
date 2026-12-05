@@ -1,0 +1,142 @@
+[
+  {
+    "epoch": 0,
+    "train_loss": 0.7746569661727828,
+    "val_macro_f1": 0.3831920598929798,
+    "val_select": 0.3831920598929798,
+    "val_weighted_f1": 0.7503707474985146,
+    "val_accuracy": 0.7317763623496107,
+    "val_f1": {
+      "not-sarcasm": 0.6209476309226932,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.08,
+      "multi-sarcasm": 0.8318206086492258
+    }
+  },
+  {
+    "epoch": 1,
+    "train_loss": 0.7406347486003027,
+    "val_macro_f1": 0.36602385019930994,
+    "val_select": 0.36602385019930994,
+    "val_weighted_f1": 0.7559873500463666,
+    "val_accuracy": 0.7445152158527955,
+    "val_f1": {
+      "not-sarcasm": 0.6219354838709678,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.0,
+      "multi-sarcasm": 0.842159916926272
+    }
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.7210610021931437,
+    "val_macro_f1": 0.3164118735003999,
+    "val_select": 0.3164118735003999,
+    "val_weighted_f1": 0.6658659625185113,
+    "val_accuracy": 0.6072186836518046,
+    "val_f1": {
+      "not-sarcasm": 0.40625,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.05278592375366569,
+      "multi-sarcasm": 0.8066115702479338
+    }
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.7092131557921357,
+    "val_macro_f1": 0.3792075951043107,
+    "val_select": 0.3792075951043107,
+    "val_weighted_f1": 0.7054010317434061,
+    "val_accuracy": 0.6319886765746638,
+    "val_f1": {
+      "not-sarcasm": 0.6095238095238096,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.13934426229508196,
+      "multi-sarcasm": 0.767962308598351
+    }
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.6874932193689907,
+    "val_macro_f1": 0.38461480629094635,
+    "val_select": 0.38461480629094635,
+    "val_weighted_f1": 0.7360586026811166,
+    "val_accuracy": 0.7070063694267515,
+    "val_f1": {
+      "not-sarcasm": 0.6299019607843137,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.10309278350515463,
+      "multi-sarcasm": 0.805464480874317
+    }
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.6717441767136955,
+    "val_macro_f1": 0.3658911193529817,
+    "val_select": 0.3658911193529817,
+    "val_weighted_f1": 0.6682313469631105,
+    "val_accuracy": 0.5937721160651097,
+    "val_f1": {
+      "not-sarcasm": 0.6271186440677966,
+      "text-sarcasm": 0.015873015873015872,
+      "image-sarcasm": 0.11594202898550725,
+      "multi-sarcasm": 0.704630788485607
+    }
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.6620643019510717,
+    "val_macro_f1": 0.3706110550439643,
+    "val_select": 0.3706110550439643,
+    "val_weighted_f1": 0.6786690703031549,
+    "val_accuracy": 0.6043878273177636,
+    "val_f1": {
+      "not-sarcasm": 0.633373934226553,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.13218390804597702,
+      "multi-sarcasm": 0.7168863779033271
+    }
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.6455050042579153,
+    "val_macro_f1": 0.3674968638494076,
+    "val_select": 0.3674968638494076,
+    "val_weighted_f1": 0.695352373835933,
+    "val_accuracy": 0.6150035385704176,
+    "val_f1": {
+      "not-sarcasm": 0.6049723756906077,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.10909090909090909,
+      "multi-sarcasm": 0.7559241706161137
+    }
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.6254679489941136,
+    "val_macro_f1": 0.3745767454408091,
+    "val_select": 0.3745767454408091,
+    "val_weighted_f1": 0.7022425747127379,
+    "val_accuracy": 0.6334041047416844,
+    "val_f1": {
+      "not-sarcasm": 0.6215139442231076,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.11857707509881422,
+      "multi-sarcasm": 0.7582159624413145
+    }
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.6065071869481222,
+    "val_macro_f1": 0.36236209864129365,
+    "val_select": 0.36236209864129365,
+    "val_weighted_f1": 0.6850210761952799,
+    "val_accuracy": 0.6008492569002123,
+    "val_f1": {
+      "not-sarcasm": 0.5970149253731343,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.10824742268041238,
+      "multi-sarcasm": 0.7441860465116279
+    }
+  }
+]

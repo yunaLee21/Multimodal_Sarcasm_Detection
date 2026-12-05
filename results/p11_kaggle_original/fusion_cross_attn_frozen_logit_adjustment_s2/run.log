@@ -1,0 +1,221 @@
+$ /usr/bin/python3 scripts/train.py --config configs/fusion_cross_attn_frozen_logit_adjustment.yaml --override seed=2 data.split_seed=42 name=fusion_cross_attn_frozen_logit_adjustment_s2 --note Phase 11 fusion_cross_attn_frozen_logit_adjustment seed 2
+2026-11-20 03:13:45,956 INFO dùng cache có sẵn /kaggle/working/cache/text_preprocessed.json
+2026-11-20 03:13:45,961 INFO config configs/fusion_cross_attn_frozen_logit_adjustment.yaml | env kaggle | commit 3a1b3c7 | output /kaggle/working/outputs/fusion_cross_attn_frozen_logit_adjustment_s2
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-20 03:13:46,083 WARNING Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] [1mRobertaModel LOAD REPORT[0m from: vinai/phobert-base
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.decoder.bias      | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.decoder.weight    | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[transformers] [1mCLIPVisionModel LOAD REPORT[0m from: openai/clip-vit-base-patch32
+Key                                                          | Status     |  | 
+-------------------------------------------------------------+------------+--+-
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_projection.weight                                       | UNEXPECTED |  | 
+visual_projection.weight                                     | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+2026-11-20 03:13:48,197 INFO đọc 10988 caption từ text_preprocessed.json (pipeline_key=2c3852f6)
+2026-11-20 03:13:48,325 INFO đọc 10988 caption từ text_preprocessed.json (pipeline_key=2c3852f6)
+2026-11-20 03:13:48,500 INFO đọc 10988 caption từ text_preprocessed.json (pipeline_key=2c3852f6)
+2026-11-20 03:13:48,598 INFO train 10805 | val 1413 | test 1504 | phân bố lớp train {'not-sarcasm': 6062, 'text-sarcasm': 77, 'image-sarcasm': 442, 'multi-sarcasm': 4224}
+2026-11-20 03:13:48,611 INFO rút 10805 mẫu mỗi epoch | kỳ vọng mỗi lớp {'not-sarcasm': 6062, 'text-sarcasm': 77, 'image-sarcasm': 442, 'multi-sarcasm': 4224}
+2026-11-20 03:15:38,123 INFO epoch 1 | train loss 0.7709 | val chọn checkpoint (macro_f1) 0.2745 | val macro-F1 0.2745 | macro-P 0.4089 | macro-R 0.6116 | acc 0.3673
+  not-sarcasm     P 0.696  R 0.514  F1 0.591  n=442
+  text-sarcasm    P 0.006  R 1.000  F1 0.011  n=1
+  image-sarcasm   P 0.029  R 0.643  F1 0.056  n=28
+  multi-sarcasm   P 0.904  R 0.290  F1 0.439  n=942
+2026-11-20 03:17:41,262 INFO epoch 2 | train loss 0.7449 | val chọn checkpoint (macro_f1) 0.3795 | val macro-F1 0.3795 | macro-P 0.3896 | macro-R 0.3977 | acc 0.7226
+  not-sarcasm     P 0.678  R 0.563  F1 0.616  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.050  R 0.214  F1 0.081  n=28
+  multi-sarcasm   P 0.830  R 0.813  F1 0.821  n=942
+2026-11-20 03:19:41,717 INFO epoch 3 | train loss 0.7273 | val chọn checkpoint (macro_f1) 0.3634 | val macro-F1 0.3634 | macro-P 0.3820 | macro-R 0.3839 | acc 0.6766
+  not-sarcasm     P 0.508  R 0.851  F1 0.636  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.143  R 0.071  F1 0.095  n=28
+  multi-sarcasm   P 0.877  R 0.614  F1 0.722  n=942
+2026-11-20 03:21:36,428 INFO epoch 4 | train loss 0.7130 | val chọn checkpoint (macro_f1) 0.3654 | val macro-F1 0.3654 | macro-P 0.4059 | macro-R 0.4037 | acc 0.6822
+  not-sarcasm     P 0.753  R 0.462  F1 0.572  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.044  R 0.357  F1 0.078  n=28
+  multi-sarcasm   P 0.827  R 0.796  F1 0.811  n=942
+2026-11-20 03:23:43,713 INFO epoch 5 | train loss 0.6955 | val chọn checkpoint (macro_f1) 0.4016 | val macro-F1 0.4016 | macro-P 0.4148 | macro-R 0.4097 | acc 0.7396
+  not-sarcasm     P 0.707  R 0.475  F1 0.568  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.160  R 0.286  F1 0.205  n=28
+  multi-sarcasm   P 0.792  R 0.878  F1 0.833  n=942
+2026-11-20 03:25:49,817 INFO epoch 6 | train loss 0.6846 | val chọn checkpoint (macro_f1) 0.3618 | val macro-F1 0.3618 | macro-P 0.4096 | macro-R 0.4891 | acc 0.6016
+  not-sarcasm     P 0.700  R 0.550  F1 0.616  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.054  R 0.786  F1 0.102  n=28
+  multi-sarcasm   P 0.884  R 0.621  F1 0.729  n=942
+2026-11-20 03:27:50,227 INFO epoch 7 | train loss 0.6680 | val chọn checkpoint (macro_f1) 0.3946 | val macro-F1 0.3946 | macro-P 0.4253 | macro-R 0.4598 | acc 0.6844
+  not-sarcasm     P 0.762  R 0.486  F1 0.594  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.105  R 0.571  F1 0.178  n=28
+  multi-sarcasm   P 0.834  R 0.781  F1 0.807  n=942
+2026-11-20 03:29:55,402 INFO epoch 8 | train loss 0.6560 | val chọn checkpoint (macro_f1) 0.3812 | val macro-F1 0.3812 | macro-P 0.4078 | macro-R 0.4097 | acc 0.6964
+  not-sarcasm     P 0.732  R 0.532  F1 0.616  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.056  R 0.321  F1 0.096  n=28
+  multi-sarcasm   P 0.843  R 0.786  F1 0.813  n=942
+2026-11-20 03:31:56,023 INFO epoch 9 | train loss 0.6377 | val chọn checkpoint (macro_f1) 0.3801 | val macro-F1 0.3801 | macro-P 0.3934 | macro-R 0.4008 | acc 0.7021
+  not-sarcasm     P 0.674  R 0.579  F1 0.623  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.054  R 0.250  F1 0.089  n=28
+  multi-sarcasm   P 0.846  R 0.774  F1 0.808  n=942
+2026-11-20 03:33:59,334 INFO epoch 10 | train loss 0.6244 | val chọn checkpoint (macro_f1) 0.3219 | val macro-F1 0.3219 | macro-P 0.4088 | macro-R 0.3973 | acc 0.5322
+  not-sarcasm     P 0.743  R 0.380  F1 0.503  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.043  R 0.607  F1 0.080  n=28
+  multi-sarcasm   P 0.849  R 0.602  F1 0.704  n=942
+2026-11-20 03:33:59,519 INFO early stopping: val không cải thiện sau 5 epoch
+2026-11-20 03:33:59,524 INFO độ phủ train: {'draws': 108050, 'updates': 6760, 'unique_ids': 10805, 'unique_parents': 10805}
+2026-11-20 03:34:14,251 INFO test (best checkpoint)
+macro-F1 0.4071 | macro-P 0.4211 | macro-R 0.4057 | acc 0.7533
+  not-sarcasm     P 0.747  R 0.548  F1 0.632  n=458
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=7
+  image-sarcasm   P 0.125  R 0.200  F1 0.154  n=40
+  multi-sarcasm   P 0.812  R 0.875  F1 0.842  n=999
+
+Dòng kết quả cho reports/results/results.md:
+| 2026-11-20 | `fusion_cross_attn_frozen_logit_adjustment_s2` | `3a1b3c7` | kaggle | 0.4016 | 0.4071 | 20.2 | Phase 11 fusion_cross_attn_frozen_logit_adjustment seed 2 | peak VRAM 1.34 GB |
+$ /usr/bin/python3 scripts/evaluate.py --config configs/fusion_cross_attn_frozen_logit_adjustment.yaml --split test --override seed=2 data.split_seed=42 name=fusion_cross_attn_frozen_logit_adjustment_s2
+2026-11-20 03:34:31,274 INFO dùng cache có sẵn /kaggle/working/cache/text_preprocessed.json
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-20 03:34:31,495 WARNING Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] [1mRobertaModel LOAD REPORT[0m from: vinai/phobert-base
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.decoder.bias      | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.decoder.weight    | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[transformers] [1mCLIPVisionModel LOAD REPORT[0m from: openai/clip-vit-base-patch32
+Key                                                          | Status     |  | 
+-------------------------------------------------------------+------------+--+-
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_projection.weight                                       | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+visual_projection.weight                                     | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+2026-11-20 03:34:34,682 INFO đọc 10988 caption từ text_preprocessed.json (pipeline_key=2c3852f6)
+== test
+macro-F1 0.4071 | macro-P 0.4211 | macro-R 0.4057 | acc 0.7533
+  not-sarcasm     P 0.747  R 0.548  F1 0.632  n=458
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=7
+  image-sarcasm   P 0.125  R 0.200  F1 0.154  n=40
+  multi-sarcasm   P 0.812  R 0.875  F1 0.842  n=999
+đã ghi kết quả vào /kaggle/working/outputs/fusion_cross_attn_frozen_logit_adjustment_s2
+$ /usr/bin/python3 scripts/evaluate.py --config configs/fusion_cross_attn_frozen_logit_adjustment.yaml --split val --override seed=2 data.split_seed=42 name=fusion_cross_attn_frozen_logit_adjustment_s2
+2026-11-20 03:35:06,532 INFO dùng cache có sẵn /kaggle/working/cache/text_preprocessed.json
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-20 03:35:06,761 WARNING Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] [1mRobertaModel LOAD REPORT[0m from: vinai/phobert-base
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.decoder.weight    | UNEXPECTED |  | 
+lm_head.decoder.bias      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[transformers] [1mCLIPVisionModel LOAD REPORT[0m from: openai/clip-vit-base-patch32
+Key                                                          | Status     |  | 
+-------------------------------------------------------------+------------+--+-
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_projection.weight                                       | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+visual_projection.weight                                     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+2026-11-20 03:35:09,887 INFO đọc 10988 caption từ text_preprocessed.json (pipeline_key=2c3852f6)
+== val
+macro-F1 0.4016 | macro-P 0.4148 | macro-R 0.4097 | acc 0.7396
+  not-sarcasm     P 0.707  R 0.475  F1 0.568  n=442
+  text-sarcasm    P 0.000  R 0.000  F1 0.000  n=1
+  image-sarcasm   P 0.160  R 0.286  F1 0.205  n=28
+  multi-sarcasm   P 0.792  R 0.878  F1 0.833  n=942
+đã ghi kết quả vào /kaggle/working/outputs/fusion_cross_attn_frozen_logit_adjustment_s2
