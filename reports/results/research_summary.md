@@ -22,6 +22,8 @@
 
 Khi giữ nguyên caption và đổi ảnh ngẫu nhiên, **15,9%** dự đoán của cross-attention + LA thay đổi, so với **0%** ở caption-only. Kết quả này đo độ nhạy của dự đoán với ảnh. Trong audit thăm dò, trên 11 mẫu hai người cùng xác định cần ảnh, cross-attention + LA nhận ra mỉa mai **30/33** lượt theo đánh giá nhị phân của người chấm, so với **17/33** ở caption-only + LA. Cả hai đạt **15/33** khi chấm theo bốn nhãn benchmark. Kết quả audit giới hạn trong tập mẫu được chọn có chủ đích.
 
+**Cân bằng lại phía classifier không giúp lớp hiếm.** Huấn luyện lại riêng head bằng lấy mẫu cân bằng lớp (cRT) trên biểu diễn đóng băng của cross-attention không tăng Macro-F1. Trên OOF ba fold, cRT − CE là **−0,002 [−0,006, +0,003]** và cRT − LA là **−0,004 [−0,010, +0,002]**. Probe tuyến tính xếp hạng `text` gần mức ngẫu nhiên trên cả biểu diễn CE và LA (AP **0,009** so với tỷ lệ 0,007). Trên private test, CE hơn LA **+0,009 [−0,009, +0,026]** và F1 `text` bằng 0 ở cả sáu run. Ở đợt trước đó, thêm class weight vào LA làm giảm Macro-F1 OOF **−0,057 [−0,071, −0,044]**, còn LA + class weight + cRT hơn LA **+0,007 [−0,036, +0,044]** trên private test. [Mục 5.4](#54-thêm-class-weight-vào-la-rồi-crt-p13) · [Mục 5.5](#55-cân-bằng-lại-phía-classifier-crt-p14)
+
 ## 1. Câu hỏi nghiên cứu, dữ liệu và cách đọc kết quả
 
 1. **RQ1 — So sánh mô hình.** Các họ mô hình caption-only, image-only, text trích từ ảnh và fusion hoạt động ra sao trong cùng giao thức?
@@ -54,6 +56,8 @@ Macro-F1 lấy F1 trung bình với trọng số bằng nhau giữa các lớp. 
 | **Can thiệp đầu vào và shortcut** | Đã thay pixel, OCR và mô tả, sửa caption khi suy luận, và train lại sau khi bỏ thẻ nguồn. Thay pixel làm concat đổi khoảng **20% dự đoán** trong Experiment B. Bỏ thẻ nguồn khi train lại làm giảm điểm validation trung bình ở caption và concat, với khoảng tin cậy chứa 0. Đã vẽ attention text → ảnh và chạy Integrated Gradients cho caption trên các mẫu định tính. [Experiment B](../main/10_3_exp_b_input_dependence.md) · [Experiment D](../main/10_5_exp_d_source_surface_cues.md) · [Shortcut](../main/9_1_shortcut_learning.md) · [Diễn giải](../main/9_2_interpretability.md) |
 | **Benchmark finalist Phase 10** | Sau sàng lọc đầu vào và imbalance, bốn finalist đạt private-test macro-F1 **0,359** (caption CE), **0,366** (caption + B1), **0,369** (concat CE) và **0,380** (concat + B1). Chênh lệch giữa các finalist chưa đạt ngưỡng bằng chứng đã chốt. Phase 10 ghi nhận **60 lượt train**, bao gồm các thí nghiệm A–E. [Giao thức](../main/10_1_empirical_plan.md) · [Experiment E](../main/10_6_exp_e_targeted_improvement.md) |
 | **Cross-attention + imbalance, đợt Kaggle** | Macro-F1 private test qua ba seed: **0,373** cho CE, **0,419** cho LA và **0,368** cho Manifold Mixup. Đã khôi phục output gốc và tính lại khớp từng số. Config đã resolve cho thấy CE khác LA ở lr, weight decay, dropout, patience và loss; CE chọn checkpoint ở epoch 1–2. So với CE gốc, LA tăng Macro-F1 **+0,047** nhưng giảm accuracy **−0,031 [−0,043, −0,018]**. Phần LA gốc hơn bản chạy lại (0,419 so với 0,404) đến từ lớp `text`; Macro-F1 3 lớp của hai bản gần nhau (0,535 / 0,539). Hiệu chỉnh theo lớp **0,4236 → 0,4288** học α trên validation cho riêng seed 42; áp cùng α cho seed 2 làm giảm **0,4071 → 0,3818**. [Kiểm tra run gốc Phase 11](phase11_la_controlled.md#1-audit-of-the-original-phase-11-runs) · [Output gốc](../../results/p11_kaggle_original/) |
+| **Class weight + LA, rồi cRT (P13)** | Cùng kiến trúc, giai đoạn 1 chọn checkpoint trên public test như Phase 11. OOF Macro-F1 ba fold theo nhóm: LA **0,365**, LA + cRT **0,368**, LA + class weight **0,308**, LA + class weight + cRT **0,377**. Class weight làm hại khi đã dùng LA (**−0,057 [−0,071, −0,044]**). cRT tăng Macro-F1 chủ yếu qua lớp `image`. Trên private test, D − A = **+0,007 [−0,036, +0,044]**, chiều chênh lệch phụ thuộc seed. [Mục 5.4](#54-thêm-class-weight-vào-la-rồi-crt-p13) · [Báo cáo P13](p13_la_cw_crt/REPORT.md) |
+| **cRT trên biểu diễn CE và LA (P14)** | Kiến trúc cross-attention của đối chứng Phase 11, 20 epoch cố định, giữ checkpoint cuối, không dùng public test để chọn. Bốn nhánh: LA (A), LA + cRT (B), CE (E), CE + cRT (F). OOF Macro-F1 ba fold theo nhóm: **0,350 / 0,346 / 0,359 / 0,357**. cRT không tăng Macro-F1 trên biểu diễn nào và làm giảm AP của `image`. E được chọn theo quy tắc đã đăng ký trước; trên private test, E − A = **+0,009 [−0,009, +0,026]**, F1 `text` bằng 0 ở cả sáu run. [Mục 5.5](#55-cân-bằng-lại-phía-classifier-crt-p14) · [Báo cáo P14](p14_ce_crt/REPORT.md) |
 
 ### Thiết kế và kết quả của các nhánh phụ
 
@@ -214,6 +218,114 @@ Sàng lọc bốn giá trị trên ba group fold, seed 42, tổng 12 run. `nan` 
 | 0.75 | 0.396 | 0.012 | +0.016 [-0.001, +0.037] | 0.398 ± 0.032 | 0.518 ± 0.020 |
 | 1.00 | 0.380 | 0.009 | -- | 0.404 ± 0.013 | 0.539 ± 0.018 |
 
+### 5.4. Thêm class weight vào LA, rồi cRT (P13)
+
+**Câu hỏi.** Thêm class weight căn nghịch tần suất (w ∝ n_c^−1/2) vào LA τ = 1 có giúp không, và cRT sau đó có tăng F1 `text` không?
+
+**Thiết kế.** Giao thức đăng ký trước. [Giao thức](p13_la_cw_crt/PROTOCOL.md)
+
+- Giai đoạn 1 dùng kiến trúc và thiết lập `ca_la` của Phase 11, tối đa 20 epoch, patience 5, **chọn checkpoint theo Macro-F1 trên public test** như Phase 11.
+- Bốn nhánh: A (LA), B (A + cRT), C (LA + class weight), D (C + cRT). A và C chỉ khác `loss.class_weight`.
+- cRT giống hệt P14: đóng băng mọi phần ngoài head, lấy mẫu cân bằng lớp có hoàn lại, 2.255 bước mỗi fold. B và D dùng chung seed và chuỗi lấy mẫu.
+- Đánh giá trên ba fold theo nhóm (`folds_k3_s42`), OOF ghép n = 10.805, CI bootstrap theo nhóm với B = 10.000.
+
+| Nhánh | OOF Macro-F1 (4) | Macro-F1 (3) | Acc | `text` đúng / dự đoán | `image` P / R / F1 | `image` dự đoán |
+|---|---|---|---|---|---|---|
+| A: LA | 0.365 | 0.480 | 0.609 | 8 / 714 | 0.148 / 0.127 / 0.137 | 378 |
+| B: LA + cRT | 0.368 | 0.482 | 0.567 | 9 / 602 | 0.119 / 0.491 / 0.191 | 1827 |
+| C: LA + class weight | 0.308 | 0.403 | 0.436 | 24 / 1987 | 0.076 / 0.437 / 0.130 | 2535 |
+| **D: LA + class weight + cRT** | **0.377** | **0.497** | 0.592 | 3 / 316 | 0.131 / 0.482 / 0.207 | 1620 |
+
+| Đối chứng (OOF Macro-F1, CI 95% theo nhóm) | Chênh lệch |
+|---|---|
+| C − A (thêm class weight) | **−0.057 [−0.071, −0.044]** |
+| B − A (cRT trên LA) | +0.004 [−0.012, +0.018] |
+| D − C (cRT trên LA + class weight) | **+0.069 [+0.059, +0.078]** |
+| D − A (toàn bộ quy trình so với LA) | +0.012 [−0.003, +0.026] |
+
+- **Class weight làm hại.** LA đã hiệu chỉnh theo prior, class weight hiệu chỉnh thêm lần nữa. C dự đoán `text` 1.987 lần cho 77 mẫu thật, với độ chính xác khoảng 1%. C thấp hơn A ở cả ba fold.
+- **cRT tăng Macro-F1 qua lớp `image`, không qua `text`.** cRT mở rộng vùng quyết định của `image` (1.620–1.827 dự đoán cho 442 mẫu thật). F1 `image` tăng từ 0,137 lên 0,19–0,21, đổi lại recall `multi` giảm. D chỉ đúng 3/77 mẫu `text`.
+- D − C lớn vì cRT bỏ đi head lệch của C. Điều này không cho thấy class weight cộng cRT tốt hơn từng cách riêng.
+
+**Private test.** D được chọn theo quy tắc và chấm cùng A trên split chính thức với seed 42 / 1 / 2. A dùng lại `p12_srw/final_tau100_s*`.
+
+| Nhánh | Macro-F1 (4) theo seed | Trung bình | Macro-F1 (3) trung bình | `text` đúng theo seed (trên 7) |
+|---|---|---|---|---|
+| A | 0,414 / 0,410 / 0,389 | 0,404 | 0,539 | 0 / 0 / 0 |
+| D | 0,458 / 0,386 / 0,388 | 0,411 | 0,509 | 4 / 2 / 0 |
+
+- D − A = **+0,007 [−0,036, +0,044]**. Theo seed, D − A là +0,044, −0,023 và −0,001, nên chiều chênh lệch phụ thuộc seed.
+- Phần hơn của D đến hoàn toàn từ 4 mẫu `text` đúng ở seed 42. Macro-F1 3 lớp của D thấp hơn A ở cả ba seed.
+
+**Kết luận.** Không cách nào trong P13 tăng F1 `text` một cách đáng tin cậy. Class weight làm hại khi đã dùng LA. cRT chủ yếu dịch vùng quyết định sang `image`.
+
+**Lưu ý so sánh với P14.** P13 chọn checkpoint giai đoạn 1 trên public test, nơi chỉ có 1 mẫu `text`; ở các fold, checkpoint được giữ ở epoch 1–6. P14 train 20 epoch cố định. Vì vậy số OOF của hai đợt không so trực tiếp với nhau, ví dụ A là 0,365 ở P13 và 0,350 ở P14. cRT tăng F1 `image` trên LA ở P13 nhưng không tăng ở P14. Giai đoạn 1 dài hơn có thể là nguyên nhân, nhưng chưa được kiểm tra.
+
+[Báo cáo P13 đầy đủ](p13_la_cw_crt/REPORT.md)
+
+### 5.5. Cân bằng lại phía classifier: cRT (P14)
+
+**Câu hỏi.** Huấn luyện lại riêng classifier (cRT; Kang và cộng sự, ICLR 2020) có hiệu quả hơn trên biểu diễn học bằng CE thường so với biểu diễn học bằng LA τ = 1 không, và có tăng Macro-F1 bốn lớp và F1 `text` không?
+
+**Thiết kế.** Giao thức đăng ký trước khi có kết quả. [Giao thức](p14_ce_crt/PROTOCOL.md)
+
+- Giai đoạn 1 dùng kiến trúc và thiết lập của đối chứng Phase 11: PhoBERT và CLIP đóng băng, cross-attention hai chiều, lấy mẫu tự nhiên, không class weight, không augmentation.
+  - A (LA) và E (CE) chỉ khác `loss.name`; điều này đã được kiểm tra trên config đã resolve.
+  - Mỗi run train **20 epoch cố định** và giữ checkpoint cuối. Public test chỉ dùng để theo dõi.
+- cRT (B trên A, F trên E) giữ nguyên checkpoint cuối, đóng băng mọi phần ngoài head, khởi tạo lại head với seed 42 và train riêng head bằng CE.
+  - Lấy mẫu cân bằng lớp có hoàn lại, 2.255 bước mỗi fold; không LA, không class weight.
+  - B và F dùng chung seed và chuỗi lấy mẫu.
+  - Mọi kiểm tra toàn vẹn đều đạt: tham số và buffer ngoài head không đổi, chỉ head nhận gradient, logit tái tạo khớp tuyệt đối.
+- Đánh giá trên ba fold theo nhóm (`folds_k3_s42`), OOF ghép n = 10.805. CI bootstrap theo nhóm trùng lặp, B = 10.000.
+- Quy tắc chọn: Macro-F1 OOF cao nhất. Nếu cấu hình mới thắng thì train nó và A trên split chính thức với ba seed và chấm private test một lần.
+
+| Nhánh | OOF Macro-F1 (4) | Acc | `text` đúng / dự đoán | `image` P / R / F1 | `image` dự đoán |
+|---|---|---|---|---|---|
+| A: LA | 0.350 | 0.577 | 9 / 709 | 0.132 / 0.192 / 0.157 | 642 |
+| B: LA + cRT | 0.346 | 0.584 | 5 / 544 | 0.120 / 0.174 / 0.142 | 642 |
+| **E: CE** | **0.359** | 0.632 | 0 / 24 | 0.209 / 0.129 / 0.159 | 273 |
+| F: CE + cRT | 0.357 | 0.622 | 0 / 90 | 0.171 / 0.149 / 0.160 | 385 |
+
+| Đối chứng (OOF, CI 95% theo nhóm) | Macro-F1 (4) | F1 `text` | F1 `image` |
+|---|---|---|---|
+| E − A (CE so với LA) | +0.009 [−0.004, +0.021] | **−0.023 [−0.040, −0.008]** | +0.003 [−0.041, +0.042] |
+| B − A (cRT trên LA) | −0.004 [−0.010, +0.002] | −0.007 [−0.017, +0.002] | −0.015 [−0.033, +0.003] |
+| F − E (cRT trên CE) | −0.002 [−0.006, +0.003] | 0.000 | +0.000 [−0.016, +0.018] |
+| (F − E) − (B − A) | +0.002 [−0.005, +0.010] | +0.007 [−0.002, +0.017] | +0.015 [−0.008, +0.039] |
+
+**Probe tuyến tính và AP.**
+
+- Probe dùng hồi quy logistic one-vs-rest trên vector `z` đóng băng, fit trên phần train của fold và chấm trên fold giữ lại, với cùng thiết lập cho cả hai biểu diễn.
+- AP gộp OOF:
+
+  | Điểm từ | `text` | `image` |
+  |---|---|---|
+  | probe trên biểu diễn LA | 0,0086 | 0,092 |
+  | probe trên biểu diễn CE | 0,0088 | 0,094 |
+  | tỷ lệ lớp (mức ngẫu nhiên) | 0,0071 | 0,041 |
+
+- Probe CE − LA không khác 0 với cả hai lớp.
+- AP không phụ thuộc ngưỡng. cRT làm giảm AP `image` trên cả hai biểu diễn: B − A **−0,018 [−0,031, −0,007]** và F − E **−0,013 [−0,021, −0,004]**.
+
+**Private test.** E được chọn theo quy tắc. Kết quả với seed 42 / 1 / 2:
+
+| Nhánh | Macro-F1 (4) theo seed | Trung bình | F1 `text` |
+|---|---|---|---|
+| A | 0,358 / 0,358 / 0,341 | 0,352 | 0 ở cả ba run |
+| E | 0,370 / 0,370 / 0,345 | 0,362 | 0 ở cả ba run |
+
+- E − A = **+0,009 [−0,009, +0,026]**, tính bằng bootstrap theo nhóm và lấy trung bình seed trong mỗi lần lặp.
+- E dự đoán `text` 1–4 lần mỗi seed; A dự đoán 46–119 lần mỗi seed.
+
+**Kết luận.** Cân bằng lại phía classifier không đủ. Phần hơn của E đến từ việc dự đoán lớp hiếm ít hơn, không từ khả năng phân biệt tốt hơn.
+
+- E chỉ thắng ở fold 0 (+0,044); ở fold 1 và 2, A hơn.
+- cRT cho head thấy mỗi mẫu `text` khoảng 175 lần. Head khớp các mẫu này trên phần train (loss 0,03–0,10) nhưng không nhận ra mẫu `text` nào ngoài fold.
+- Nút thắt nằm ở biểu diễn và số mẫu `text` quá ít (51–52 mỗi fold), không ở prior của classifier.
+- Private test đã được xem ở các phase trước, chỉ có 7 mẫu `text`, và ba seed dùng chung dữ liệu.
+
+[Báo cáo P14 đầy đủ](p14_ce_crt/REPORT.md)
+
 ## 6. Human audit 40 mẫu và hai lượt AI
 
 ### 6.1. Thiết kế và đồng thuận
@@ -276,7 +388,7 @@ A028 minh họa hệ quả của cách chấm: cả ba dự đoán Cross-attenti
 **Tên làm việc:** *A Systematic Empirical Evaluation of Vietnamese Multimodal Sarcasm Detection: Do Images Really Help?*
 
 - **RQ1:** báo cáo benchmark họ mô hình theo từng giao thức. Giữ VLM zero-shot, pilot teacher và cấu hình lịch sử ở các bảng theo split riêng. So sánh giai đoạn chọn checkpoint khác nhau chỉ có giá trị mô tả.
-- **RQ2:** dùng Macro-F1 bốn lớp làm chỉ số chính trong hai đối chứng Phase 11. Khi thêm ảnh qua cross-attention, mức tăng Macro-F1 còn bất định và mức tăng F1 rõ nhất ở `multi`. Khi giữ cross-attention và đổi CE sang LA, Macro-F1 tăng 0,014 với CI 95% theo mẫu [+0,001, +0,028]. Báo cả kết quả từng seed và CI theo mẫu. Kaggle gốc ghi nhận điểm một seed cao nhất là 0,4288 sau hiệu chỉnh theo lớp và điểm trung bình ba seed cao nhất là 0,4193 trước hiệu chỉnh.
+- **RQ2:** dùng Macro-F1 bốn lớp làm chỉ số chính trong hai đối chứng Phase 11. Khi thêm ảnh qua cross-attention, mức tăng Macro-F1 còn bất định và mức tăng F1 rõ nhất ở `multi`. Khi giữ cross-attention và đổi CE sang LA, Macro-F1 tăng 0,014 với CI 95% theo mẫu [+0,001, +0,028]. Báo cả kết quả từng seed và CI theo mẫu. Ở thiết lập 20 epoch cố định của P14, CE so với LA cho **+0,009** trên OOF và trên private test, với CI chứa 0; cRT không bù được lớp `text` (mục 5.4–5.5). Kaggle gốc ghi nhận điểm một seed cao nhất là 0,4288 sau hiệu chỉnh theo lớp và điểm trung bình ba seed cao nhất là 0,4193 trước hiệu chỉnh.
 - **RQ3:** dùng swap ngẫu nhiên, cùng nhãn và khác nhãn để phân tích độ nhạy với ảnh. Caption-only là đối chứng âm và OOF là kiểm tra bổ sung. Đổi ảnh có thể làm thay đổi nhãn ngữ nghĩa thật của cặp, nên Macro-F1 sau swap đo mức khớp **nhãn của cặp gốc**. Kết quả cùng nhãn phù hợp với tín hiệu thị giác tương quan nhãn. Audit 40 mẫu đóng vai trò thăm dò, giữ hai bộ nhãn người độc lập khi tính đồng thuận.
 
 MMSD2.0 là tài liệu gần về shortcut và độ tin cậy của đánh giá. Khi viết Related Work, cần đối chiếu trực tiếp ViMMSarc-Fine về nhãn theo phương thức, OCR và đánh giá giữa nền tảng trước khi khẳng định phần mới. Đóng góp của nghiên cứu này nằm ở các cặp đối chứng đồng bộ, phép can thiệp ảnh và phân tích sai khác theo lớp trên **ViMMSD**. [MMSD2.0](https://aclanthology.org/2023.findings-acl.689/)
@@ -624,6 +736,8 @@ Từ thư mục gốc, chạy `python3 scripts/analysis/p11/build_benchmark_inte
 | Thiết lập Phase 10, sanity checks, OOF, sàng lọc và finalist | [Giao thức và split](empirical_phase0.md) · [Kiểm tra hạ tầng](empirical_phase1.md) · [A/B/C](empirical_phase2.md) · [Xác nhận B1 và thẻ nguồn](empirical_phase3.md) · [Chốt finalist](empirical_phase4_freeze.md) · [Tổng hợp](empirical_analysis.md) |
 | Phase 11 configs, từng seed và đổi đúng/sai | [Config đã resolve](p11_controlled/resolved_configs/) · [Per seed](p11_controlled/caption_vs_xattn_per_seed.csv) · [Paired stats](p11_controlled/paired_analysis.json) · [Flip theo lớp](p11_controlled/caption_vs_xattn_flips_by_class.csv) |
 | Đổi ảnh, audit, pilot và số liệu paper | [Đổi ảnh](ws_a_image_dependence.md) · [Phiếu gốc](phase11_label_audit/) · [Manifest bảng paper](../paper_srw/MANIFEST.json) · [Bảng paper](../paper_srw/tables/) |
+| Class weight + LA, rồi cRT (P13) | [Báo cáo](p13_la_cw_crt/REPORT.md) · [Giao thức](p13_la_cw_crt/PROTOCOL.md) · Output: `data/server/outputs/p13_la_cw_crt/` (`analysis_folds/`, `analysis_final/`, `_provenance/`) |
+| cRT trên CE và LA (P14) | [Báo cáo](p14_ce_crt/REPORT.md) · [Giao thức](p14_ce_crt/PROTOCOL.md) · Output: `data/server/outputs/p14_ce_crt/` (`analysis_folds/`, `analysis_probe/`, `analysis_final/`, `_provenance/`) |
 | Phân tích lỗi và khả năng mở rộng | [Phân tích lỗi theo lớp và OOF](../main/13_1_error_analysis.md) · [Kế hoạch dữ liệu thật](../main/12_1_real_world_data.md) |
 
 ## Phụ lục C. Bảng chi tiết theo thí nghiệm
