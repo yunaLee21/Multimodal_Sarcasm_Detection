@@ -1,0 +1,43 @@
+# P14: original cRT (Kang et al. 2020) on CE vs LA representations. Stage 1 of arms A (LA, tau=1) and E (plain CE)
+# on the 3 grouped folds.
+#   VIMMSD_ENV=server python scripts/run_experiments.py --plan configs/experiments/p14_ce_crt_folds.yaml --gpu-ids 0
+# Settings = Phase 11 controlled ca_la / ca_ce (data/server/outputs/p11_controlled/resolved_configs/) EXCEPT checkpoint
+# selection: fixed budget of train.epochs=20 (the Phase 11 maximum, same linear schedule) and the FINAL epoch is kept
+# (train.checkpoint_selection=last, early_stop_patience=0). The public test is the `val` split for per-epoch monitoring
+# only; it chooses nothing. The held-out fold is the separate `oof` split. Private test unused (eval_test=false).
+# A and E differ ONLY in loss.name (logit_adjustment vs ce; loss.tau is ignored by ce, checked numerically).
+# cRT (arms B, F) runs afterwards on the final-epoch best.pt: scripts/analysis/p14/crt.py.
+# Protocol: reports/results/p14_ce_crt/PROTOCOL.md
+name: p14_ce_crt_folds
+seeds: [42]
+overrides:
+  - train.epochs=20
+  - train.lr_head=5e-4
+  - train.weight_decay=0.05
+  - model.dropout=0.3
+  - train.early_stop_patience=0
+  - train.checkpoint_selection=last
+  - loss.mixup_alpha=0.0
+  - loss.tau=1.0
+  - loss.class_weight=null
+  - data.image_augment=false
+  - data.augment.file=null
+  - data.sampler=random
+  - eval.prior_correction=false
+  - train.select_metric=macro_f1
+  - train.select_exclude_labels=[]
+  - train.num_workers=0          # /dev/shm is 64 MB on this server; does not change results
+  - data.split_seed=42
+  - train.eval_test=false
+  - data.fold.manifest=data/processed/empirical/splits/folds_k3_s42.json
+  - data.fold.val_source=public_test
+  - paths.server.output_dir=data/server/outputs/p14_ce_crt
+evaluate: [oof, val]
+refresh_report: false
+runs:
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: A_f0, overrides: [data.fold.index=0, loss.name=logit_adjustment]}
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: E_f0, overrides: [data.fold.index=0, loss.name=ce]}
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: A_f1, overrides: [data.fold.index=1, loss.name=logit_adjustment]}
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: E_f1, overrides: [data.fold.index=1, loss.name=ce]}
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: A_f2, overrides: [data.fold.index=2, loss.name=logit_adjustment]}
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: E_f2, overrides: [data.fold.index=2, loss.name=ce]}

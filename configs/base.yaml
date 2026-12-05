@@ -121,6 +121,7 @@ train:
   resume_from: null   # file .pt hoặc thư mục chứa last.pt
   select_metric: macro_f1      # macro_f1 | weighted_f1: điểm val để chọn best.pt và early stopping
   select_exclude_labels: []    # macro_f1 bỏ các lớp này, vd [text-sarcasm] (val chỉ có 1 mẫu)
+  checkpoint_selection: best   # best = best.pt theo điểm val; last = best.pt là checkpoint epoch cuối (ngân sách cố định, val chỉ để theo dõi; cần early_stop_patience: 0)
   eval_test: true              # chấm test (private test) cuối mỗi run; false = chỉ chấm một lần ở bước cuối
 
 wandb:

@@ -436,7 +436,8 @@ def load_all_records(cfg):
         manifest = json.loads(Path(fold["manifest"]).read_text(encoding="utf-8"))
         from vimmsd.data.splits import file_sha256
 
-        splits = apply_fold_manifest(splits, manifest, fold.get("index"), file_sha256(data_dir / cfg.data.train_json))
+        splits = apply_fold_manifest(splits, manifest, fold.get("index"), file_sha256(data_dir / cfg.data.train_json),
+                                     fold.get("val_source", "heldout"))
     elif fold.get("index") is not None:
         held_out = fold_of(splits["train"], fold.get("k", 5), fold.get("seed", 42))
         splits["train"] = [r for r in splits["train"] if held_out[r["id"]] != fold["index"]]
@@ -468,9 +469,14 @@ def apply_augmentation(splits, variants, label2id):
     return out
 
 
-def apply_fold_manifest(splits, manifest, index, train_sha256):
+def apply_fold_manifest(splits, manifest, index, train_sha256, val_source="heldout"):
     """Fold nội bộ có nhóm (scripts/build_empirical_splits.py): train = các fold khác, val = fold `index` của train.
-    Báo lỗi nếu manifest được tạo từ file train khác, thiếu id, hoặc index ngoài khoảng."""
+    Báo lỗi nếu manifest được tạo từ file train khác, thiếu id, hoặc index ngoài khoảng.
+
+    val_source="public_test" (data.fold.val_source): val = public test chính thức (chọn checkpoint như Phase 11), fold
+    giữ lại thành split riêng `oof`, không tham gia chọn checkpoint hay early stopping (p13 cRT, reports/results/p13_la_cw_crt)."""
+    if val_source not in ("heldout", "public_test"):
+        raise ValueError(f"data.fold.val_source phải là heldout | public_test, nhận {val_source!r}")
     meta, folds = manifest["meta"], manifest["folds"]
     expected = meta["checksums"]["train"]["json_sha256"]
     if expected != train_sha256:
@@ -482,7 +488,15 @@ def apply_fold_manifest(splits, manifest, index, train_sha256):
         raise ValueError(f"{len(missing)} mẫu train không có trong manifest fold, vd {missing[:3]}")
     out = dict(splits)
     out["train"] = [r for r in splits["train"] if folds[r["id"]] != index]
-    out["val"] = [r for r in splits["train"] if folds[r["id"]] == index]
+    held_out = [r for r in splits["train"] if folds[r["id"]] == index]
+    if val_source == "public_test":
+        if not splits.get("public_test") or any(r["label"] == IGNORE_LABEL for r in splits["public_test"]):
+            raise ValueError("data.fold.val_source=public_test cần public test có nhãn")
+        out["val"], out["oof"] = splits["public_test"], held_out
+        logger.info("fold %d/%d từ manifest (seed %s): train %d | val (public test) %d | oof (fold giữ lại) %d", index,
+                    meta["k"], meta["seed"], len(out["train"]), len(out["val"]), len(out["oof"]))
+        return out
+    out["val"] = held_out
     logger.info("fold %d/%d từ manifest (seed %s): train %d | val (fold giữ lại) %d", index, meta["k"], meta["seed"],
                 len(out["train"]), len(out["val"]))
     return out

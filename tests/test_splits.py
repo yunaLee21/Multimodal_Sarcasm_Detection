@@ -76,3 +76,24 @@ def test_apply_fold_manifest_held_out_fold_becomes_val():
         apply_fold_manifest(splits, _manifest(folds), 3, "abc")
     with pytest.raises(ValueError, match="không có trong manifest"):
         apply_fold_manifest(splits, _manifest({k: v for k, v in folds.items() if k != "5"}), 0, "abc")
+
+
+def test_apply_fold_manifest_public_test_val_keeps_fold_out_of_selection():
+    import pytest
+
+    from vimmsd.data.dataset import apply_fold_manifest
+
+    train = [{"id": str(i), "label": i % 2} for i in range(6)]
+    public = [{"id": "p0", "label": 0}]
+    splits = {"train": train, "val": public, "test": [], "public_test": public}
+    folds = {str(i): i % 3 for i in range(6)}
+    out = apply_fold_manifest(splits, _manifest(folds), 1, "abc", val_source="public_test")
+    assert out["val"] is public
+    assert [r["id"] for r in out["oof"]] == ["1", "4"]
+    assert [r["id"] for r in out["train"]] == ["0", "2", "3", "5"]
+    assert not {r["id"] for r in out["oof"]} & {r["id"] for r in out["train"]}
+    with pytest.raises(ValueError, match="có nhãn"):
+        apply_fold_manifest({**splits, "public_test": [{"id": "p0", "label": -1}]}, _manifest(folds), 1, "abc",
+                            val_source="public_test")
+    with pytest.raises(ValueError, match="val_source"):
+        apply_fold_manifest(splits, _manifest(folds), 1, "abc", val_source="inner")

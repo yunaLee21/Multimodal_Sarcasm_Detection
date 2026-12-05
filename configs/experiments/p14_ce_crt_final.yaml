@@ -1,0 +1,32 @@
+# P14 final stage: selected arm E (plain CE) and the LA baseline A on the official split, seeds 42/1/2.
+#   VIMMSD_ENV=server python scripts/run_experiments.py --plan configs/experiments/p14_ce_crt_final.yaml --gpu-ids 0
+# Same overrides as p14_ce_crt_folds.yaml (fixed 20 epochs, final checkpoint, public test = val for monitoring only)
+# without the fold manifest. train.eval_test=false: the private test is scored once per run by the `evaluate: test`
+# step after training. Selection record: data/server/outputs/p14_ce_crt/SELECTION.md
+name: p14_ce_crt_final
+seeds: [42, 1, 2]
+overrides:
+  - train.epochs=20
+  - train.lr_head=5e-4
+  - train.weight_decay=0.05
+  - model.dropout=0.3
+  - train.early_stop_patience=0
+  - train.checkpoint_selection=last
+  - loss.mixup_alpha=0.0
+  - loss.tau=1.0
+  - loss.class_weight=null
+  - data.image_augment=false
+  - data.augment.file=null
+  - data.sampler=random
+  - eval.prior_correction=false
+  - train.select_metric=macro_f1
+  - train.select_exclude_labels=[]
+  - train.num_workers=0          # /dev/shm is 64 MB on this server; does not change results
+  - data.split_seed=42
+  - train.eval_test=false
+  - paths.server.output_dir=data/server/outputs/p14_ce_crt
+evaluate: [val, test]
+refresh_report: false
+runs:
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: final_A, overrides: [loss.name=logit_adjustment]}
+  - {config: configs/fusion_cross_attn_frozen_logit_adjustment.yaml, name: final_E, overrides: [loss.name=ce]}
