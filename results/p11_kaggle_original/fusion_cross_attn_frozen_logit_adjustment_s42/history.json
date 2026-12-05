@@ -1,0 +1,156 @@
+[
+  {
+    "epoch": 0,
+    "train_loss": 0.7757021943516668,
+    "val_macro_f1": 0.37273095467949324,
+    "val_select": 0.37273095467949324,
+    "val_weighted_f1": 0.7472174723251578,
+    "val_accuracy": 0.7353149327671621,
+    "val_f1": {
+      "not-sarcasm": 0.6579520697167756,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.021505376344086023,
+      "multi-sarcasm": 0.8114663726571113
+    }
+  },
+  {
+    "epoch": 1,
+    "train_loss": 0.7400532545121055,
+    "val_macro_f1": 0.24423557211816094,
+    "val_select": 0.24423557211816094,
+    "val_weighted_f1": 0.5057310650502993,
+    "val_accuracy": 0.38145789101203115,
+    "val_f1": {
+      "not-sarcasm": 0.2693726937269373,
+      "text-sarcasm": 0.003115264797507788,
+      "image-sarcasm": 0.07446808510638298,
+      "multi-sarcasm": 0.6299862448418156
+    }
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.7247240766669136,
+    "val_macro_f1": 0.23773686566742339,
+    "val_select": 0.23773686566742339,
+    "val_weighted_f1": 0.5689506938106732,
+    "val_accuracy": 0.6022646850672329,
+    "val_f1": {
+      "not-sarcasm": 0.004514672686230248,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.09803921568627451,
+      "multi-sarcasm": 0.8483935742971888
+    }
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.7024164754833573,
+    "val_macro_f1": 0.3798688402881264,
+    "val_select": 0.3798688402881264,
+    "val_weighted_f1": 0.7450186692584861,
+    "val_accuracy": 0.716206652512385,
+    "val_f1": {
+      "not-sarcasm": 0.6041379310344828,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.08376963350785341,
+      "multi-sarcasm": 0.8315677966101694
+    }
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.6893960810435805,
+    "val_macro_f1": 0.3831725013448618,
+    "val_select": 0.3831725013448618,
+    "val_weighted_f1": 0.7379976134135106,
+    "val_accuracy": 0.7254069355980184,
+    "val_f1": {
+      "not-sarcasm": 0.5582733812949641,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.13333333333333333,
+      "multi-sarcasm": 0.8410832907511497
+    }
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.6786412373343754,
+    "val_macro_f1": 0.38997078733292145,
+    "val_select": 0.38997078733292145,
+    "val_weighted_f1": 0.7435373073596641,
+    "val_accuracy": 0.7140835102618542,
+    "val_f1": {
+      "not-sarcasm": 0.623921085080148,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.11688311688311688,
+      "multi-sarcasm": 0.819078947368421
+    }
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.6570680320180163,
+    "val_macro_f1": 0.34807287539628134,
+    "val_select": 0.34807287539628134,
+    "val_weighted_f1": 0.6437589890948631,
+    "val_accuracy": 0.5583864118895966,
+    "val_f1": {
+      "not-sarcasm": 0.6389548693586699,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.09018567639257294,
+      "multi-sarcasm": 0.6631509558338826
+    }
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.647136406504628,
+    "val_macro_f1": 0.3888243704113674,
+    "val_select": 0.3888243704113674,
+    "val_weighted_f1": 0.7386245448939619,
+    "val_accuracy": 0.7070063694267515,
+    "val_f1": {
+      "not-sarcasm": 0.6178428761651131,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.12307692307692308,
+      "multi-sarcasm": 0.8143776824034334
+    }
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.6257229225054101,
+    "val_macro_f1": 0.3544061743806307,
+    "val_select": 0.3544061743806307,
+    "val_weighted_f1": 0.6782600814273493,
+    "val_accuracy": 0.5958952583156405,
+    "val_f1": {
+      "not-sarcasm": 0.5567010309278351,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.10795454545454546,
+      "multi-sarcasm": 0.7529691211401425
+    }
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.601847072311818,
+    "val_macro_f1": 0.3642000707400668,
+    "val_select": 0.3642000707400668,
+    "val_weighted_f1": 0.6989900093934601,
+    "val_accuracy": 0.6291578202406228,
+    "val_f1": {
+      "not-sarcasm": 0.5956873315363881,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.09495548961424333,
+      "multi-sarcasm": 0.7661574618096357
+    }
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.5884774640112881,
+    "val_macro_f1": 0.38315040413230894,
+    "val_select": 0.38315040413230894,
+    "val_weighted_f1": 0.7349246104708829,
+    "val_accuracy": 0.6963906581740976,
+    "val_f1": {
+      "not-sarcasm": 0.635036496350365,
+      "text-sarcasm": 0.0,
+      "image-sarcasm": 0.096,
+      "multi-sarcasm": 0.8015651201788708
+    }
+  }
+]

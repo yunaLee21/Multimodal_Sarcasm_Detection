@@ -1,0 +1,4 @@
+seed,alpha_source,alpha_not,alpha_text,alpha_image,alpha_multi,macro_f1_4_before,macro_f1_3_before,accuracy_before,macro_f1_4_after,macro_f1_3_after,accuracy_after
+42,seed 42 (tuned on val),1.000000,0.941013,0.682907,1.133100,0.423650,0.523200,0.706117,0.428806,0.532526,0.737367
+1,transferred from seed 42,1.000000,0.941013,0.682907,1.133100,0.427260,0.539918,0.718085,0.427227,0.529475,0.745346
+2,transferred from seed 42,1.000000,0.941013,0.682907,1.133100,0.407124,0.542833,0.753324,0.381830,0.509107,0.775266
